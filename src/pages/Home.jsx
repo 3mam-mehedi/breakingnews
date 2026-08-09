@@ -1,141 +1,74 @@
 import { useState, useEffect } from "react";
-import { MdFullscreen } from "react-icons/md";
+import { MdFullscreen, MdFullscreenExit } from "react-icons/md";
 
 export default function Home() {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
+
   const [channelTickers, setChannelTickers] = useState([
     {
       id: 1,
-      channelName: "Jamuna TV",
-      logoImg: "/assets/logo/Jamuna.jpg",
-      glassBg: "bg-red-950/40 border-red-500/30",
-      imgClass: "p-0.5 object-contain scale-105",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
+      channelName: "Jago News 24",
+      logoImg: "/assets/logo/jago.jpg",
+      borderGlow: "border-emerald-500/40 hover:border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.15)]",
+      headline: "জাগো নিউজের লাইভ নিউজ আপডেট লোড হচ্ছে...",
+      duration: 90,
+      rssUrl: "https://www.jagonews24.com/rss/rss.xml"
     },
     {
       id: 2,
-      channelName: "Somoy TV",
-      logoImg: "/assets/logo/somoy.png",
-      glassBg: "bg-rose-950/40 border-rose-500/30",
-      imgClass: "p-0.5 object-contain scale-160",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
+      channelName: "Prothom Alo",
+      logoImg: "/assets/logo/pr.png",
+      borderGlow: "border-rose-500/40 hover:border-rose-500 shadow-[0_0_30px_rgba(225,29,72,0.15)]",
+      headline: "প্রথম আলোর লাইভ নিউজ আপডেট লোড হচ্ছে...",
+      duration: 90,
+      rssUrl: "https://www.prothomalo.com/feed/"
     },
     {
       id: 3,
-      channelName: "Ekattor TV",
-      logoImg: "/assets/logo/Ekattor.png",
-      glassBg: "bg-indigo-950/40 border-indigo-500/30",
-      imgClass: "p-0.5 object-contain scale-100",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    }, 
-    {
-      id: 4,
-      channelName: "Independent TV",
-      logoImg: "/assets/logo/independent.png",
-      glassBg: "bg-amber-950/40 border-amber-500/30",
-      imgClass: "p-0.5 object-contain scale-105",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    }, 
-    {
-      id: 5,
-      channelName: "DBC News",
-      logoImg: "/assets/logo/dbc.png",
-      glassBg: "bg-teal-950/40 border-teal-500/30",
-      imgClass: "p-0 object-contain scale-190",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    },
-    {
-      id: 6,
-      channelName: "News24",
-      logoImg: "/assets/logo/news24.png",
-      glassBg: "bg-emerald-950/40 border-emerald-500/30",
-      imgClass: "p-1 object-contain scale-390",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    },
-    {
-      id: 7,
-      channelName: "ATN News",
-      logoImg: "/assets/logo/Atn.png",
-      glassBg: "bg-pink-950/40 border-pink-500/30",
-      imgClass: "p-0.5 object-contain scale-160",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    },
-    {
-      id: 8,
-      channelName: "BTV",
-      logoImg: "/assets/logo/btv.png",
-      glassBg: "bg-cyan-950/40 border-cyan-500/30",
-      imgClass: "p-1 object-contain scale-170",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    }, 
-    {
-      id: 9,
-      channelName: "Channel 24",
-      logoImg: "/assets/logo/channel24.png",
-      glassBg: "bg-blue-950/40 border-blue-500/30",
-      imgClass: "p-0 object-contain scale-110",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
-    },
-    {
-      id: 10,
-      channelName: "BBC Bangla",
-      logoImg: "/assets/logo/bbcnews.png",
-      glassBg: "bg-purple-950/40 border-purple-500/30",
-      imgClass: "p-0.5 object-contain scale-105",
-      headline: "লাইভ নিউজ আপডেট লোড হচ্ছে..."
+      channelName: "The Daily Star",
+      logoImg: "/assets/logo/star.png",
+      borderGlow: "border-cyan-500/40 hover:border-cyan-500 shadow-[0_0_30px_rgba(6,182,212,0.15)]",
+      headline: "দ্য ডেইলি স্টারের লাইভ নিউজ আপডেট লোড হচ্ছে...",
+      duration: 90,
+      rssUrl: "https://www.thedailystar.net/bangla/rss.xml"
     }
   ]);
 
-  // Fetch real Bangladeshi news from multiple RSS feed sources using round-robin rotation
   useEffect(() => {
-    const rssFeeds = [
-      "https://www.prothomalo.com/feed/",
-      "https://www.thedailystar.net/bangla/rss.xml",
-      "https://www.jagonews24.com/rss/rss.xml"
-    ];
-
-    const fetchMultiSourceNews = async () => {
-      try {
-        let allItems = [];
-
-        // Fetch from all RSS sources concurrently
-        for (const feedUrl of rssFeeds) {
+    const fetchChannelNews = async () => {
+      const updatedTickers = await Promise.all(
+        channelTickers.map(async (ticker) => {
           try {
-            const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`);
+            const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(ticker.rssUrl)}`);
             const data = await res.json();
+            
             if (data && data.items && data.items.length > 0) {
-              allItems = [...allItems, ...data.items];
+              const titles = data.items.map(item => item.title).filter(Boolean);
+              if (titles.length > 0) {
+                const joinedText = titles.join("   ❖   ");
+                const combinedHeadline = `${joinedText}   ❖   ${joinedText}   ❖   `;
+                
+                const charCount = combinedHeadline.length;
+                const calculatedDuration = Math.max(50, charCount * 0.35);
+
+                return { ...ticker, headline: combinedHeadline, duration: calculatedDuration };
+              }
             }
           } catch (err) {
-            console.error(`Failed to fetch from ${feedUrl}:`, err);
+            console.error(`Failed to fetch for ${ticker.channelName}:`, err);
           }
-        }
-
-        if (allItems.length > 0) {
-          setChannelTickers((prevTickers) =>
-            prevTickers.map((ticker, index) => {
-              const newsItem1 = allItems[index % allItems.length];
-              const newsItem2 = allItems[(index + 2) % allItems.length];
-              const combinedHeadline = `${newsItem1 ? newsItem1.title : ticker.headline}   •   ${newsItem2 ? newsItem2.title : ""}   •   `;
-              return {
-                ...ticker,
-                headline: combinedHeadline
-              };
-            })
-          );
-        }
-      } catch (error) {
-        console.error("Error fetching multi-source live news:", error);
-      }
+          return ticker;
+        })
+      );
+      setChannelTickers(updatedTickers);
     };
 
-    fetchMultiSourceNews();
-    const interval = setInterval(fetchMultiSourceNews, 300000);
+    fetchChannelNews();
+    const interval = setInterval(fetchChannelNews, 300000);
     return () => clearInterval(interval);
   }, []);
 
-  // Full Screen Toggle Handler
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch((err) => {
@@ -148,7 +81,14 @@ export default function Home() {
     }
   };
 
-  // Mouse move timeout to hide/show full screen button automatically
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
   useEffect(() => {
     let timeout;
     const handleMouseMove = () => {
@@ -166,93 +106,91 @@ export default function Home() {
     };
   }, []);
 
-  // Keyboard navigation & F for fullscreen
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "ArrowDown" || e.key === "PageDown") {
-        setCurrentIndex((prev) => (prev + 1) % channelTickers.length);
-      } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-        setCurrentIndex((prev) => (prev - 1 + channelTickers.length) % channelTickers.length);
-      } else if (e.key === "f" || e.key === "F") {
+      if (e.key === "f" || e.key === "F") {
         toggleFullScreen();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [channelTickers.length]);
+  }, []);
 
   return (
-    <div className="fixed inset-0 w-screen h-screen text-white font-sans flex flex-col overflow-hidden select-none bg-black">
+    <div className="fixed inset-0 w-screen h-screen bg-transparent text-white font-sans flex flex-col overflow-hidden select-none">
       
-      {/* Custom CSS for seamless infinite marquee loop */}
       <style jsx>{`
-        @keyframes marquee {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
+        @keyframes matrixMarquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
         }
-        .animate-marquee {
+        .matrix-ticker {
           display: flex;
           width: max-content;
-          animation: marquee 35s linear infinite;
+          will-change: transform;
+          animation-name: matrixMarquee;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+        }
+        .matrix-ticker:hover {
+          animation-play-state: paused;
         }
       `}</style>
 
-      {/* Floating Fullscreen Button with React Icon */}
-      <div className={`absolute top-3 right-4 z-50 transition-opacity duration-300 ${showControls ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
+      {/* ফুলস্ক্রিন টগল ফ্লোটিং বাটন */}
+      <div className={`absolute top-4 right-4 z-50 transition-opacity duration-300 ${showControls ? "opacity-100" : "opacity-0 pointer-events-none"}`}>
         <button
           onClick={toggleFullScreen}
-          className="bg-neutral-900/80 hover:bg-neutral-800 text-white p-2.5 rounded-lg border border-neutral-700/50 shadow-lg backdrop-blur-md transition-colors cursor-pointer flex items-center justify-center"
-          title="Toggle Fullscreen"
+          className="  text-white p-3 rounded-lg border border-white/10 shadow-2xl transition-all cursor-pointer flex items-center justify-center group"
+          title="Toggle Fullscreen (or Press F)"
         >
-          <MdFullscreen className="w-5 h-5 text-white" />
+          {isFullscreen ? <MdFullscreenExit className="w-5 h-5 text-gray-300 group-hover:text-white" /> : <MdFullscreen className="w-3 h-3 text-gray-300 group-hover:text-white" />}
         </button>
       </div>
 
-      {/* 10 Stacked Full Screen Ticker Rows with Strict Height Management */}
-      <div className="w-full h-full grid grid-rows-10">
-        {channelTickers.map((ticker, idx) => (
+      {/* সাইবার-ম্যাট্রিক্স গ্রিড লেআউট */}
+      <main className="w-full h-full grid grid-rows-3 z-10 p-2 sm:p-3 md:p-5 gap-2 sm:gap-3.5 bg-transparent overflow-hidden">
+        {channelTickers.map((ticker) => (
           <div 
             key={ticker.id} 
-            onClick={() => setCurrentIndex(idx)}
-            className={`w-full h-full flex items-center border-b border-white/10 backdrop-blur-md transition-all cursor-pointer overflow-hidden ${ticker.glassBg} ${
-              currentIndex === idx ? "opacity-100 z-10 brightness-125" : "opacity-90 hover:opacity-100"
-            }`}
+            className={`w-full h-full rounded-2xl border ${ticker.borderGlow} backdrop-blur-[6px] flex flex-col md:flex-row items-center p-2 md:p-3 relative overflow-hidden bg-white/[0.03] transition-all duration-500`}
           >
-            {/* Channel Logo Container - Optimized width for mobile/tab and desktop */}
-            <div className="w-28 sm:w-36 md:w-48 lg:w-64 h-full flex items-center justify-center px-1.5 sm:px-2 shrink-0 border-r border-white/10">
-              {ticker.logoImg ? (
-                <div className="bg-white/90 backdrop-blur-sm w-full h-[70%] sm:h-[75%] rounded flex items-center justify-center shadow-sm overflow-hidden border border-white/20">
-                  <img 
-                    src={ticker.logoImg} 
-                    alt={ticker.channelName} 
-                    className={`w-full h-full ${ticker.imgClass}`}
-                  />
-                </div>
-              ) : (
-                <span className="text-xs sm:text-sm md:text-base font-black tracking-wider text-white text-center">
-                  {ticker.channelName}
-                </span>
-              )}
-            </div>
-
-            {/* Seamless Infinite Scrolling Headline Text Area - Larger text for mobile, tab, and desktop */}
-            <div className="px-4 sm:px-6 w-full h-full overflow-hidden flex items-center relative">
-              <div className="animate-marquee flex items-center">
-                <span className="text-lg sm:text-2xl md:text-3xl lg:text-3xl font-bold text-gray-100 tracking-wide pr-12 drop-shadow-md whitespace-nowrap">
-                  {ticker.headline}
-                </span>
-                <span className="text-lg sm:text-2xl md:text-3xl lg:text-3xl font-bold text-gray-100 tracking-wide pr-12 drop-shadow-md whitespace-nowrap">
-                  {ticker.headline}
-                </span>
+            {/* ১. লোগো সাইড: সব ডিভাইসেই (মোবাইল, ট্যাব, ডেস্কটপ) সার্কেল শেপ করা হয়েছে */}
+            <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-30 md:h-30 flex items-center justify-center shrink-0 my-1 md:my-0 md:ml-2">
+              <div className="w-full h-full flex items-center justify-center p-2 z-10 rounded-full bg-black/30  shadow-lg">
+                <img 
+                  src={ticker.logoImg} 
+                  alt={ticker.channelName} 
+                  className="w-full h-full object-contain rounded-full filter drop-shadow-[0_0_12px_rgba(255,255,255,0.25)]"
+                />
               </div>
             </div>
+
+            {/* ২. নিউজ টিকার স্ট্রিপ */}
+            <div className="w-full flex-1 h-[60%] md:h-full overflow-hidden flex items-center pt-1 md:pt-0 md:pl-3">
+              <div className="w-full flex items-center bg-black/10 rounded-xl border border-white/10 h-full overflow-hidden shadow-2xl px-3 sm:px-6 relative backdrop-blur-md">
+                
+                {/* স্মুথ রানিং টেক্সট */}
+                <div className="overflow-hidden relative w-full flex items-center h-full">
+                  <div 
+                    className="matrix-ticker flex items-center h-full" 
+                    style={{ animationDuration: `${ticker.duration}s` }}
+                  >
+                    <span className="text-base sm:text-xl md:text-3xl font-bold text-gray-100 tracking-wide pr-16 whitespace-nowrap flex items-center h-full drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+                      {ticker.headline}
+                    </span>
+                    <span className="text-base sm:text-xl md:text-3xl font-bold text-gray-100 tracking-wide pr-16 whitespace-nowrap flex items-center h-full drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+                      {ticker.headline}
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
           </div>
         ))}
-      </div>
+      </main>
 
     </div>
   );

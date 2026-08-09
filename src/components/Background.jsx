@@ -1,36 +1,33 @@
-import React from 'react';
-
-export default function LoadingPyramid({ children }) {
+export default function Background() {
   return (
-    <div className="fixed inset-0 w-screen h-screen bg-slate-950 overflow-hidden select-none">
-      {/* Background Pyramid Loader Layer */}
-      <div className="absolute inset-0 w-full h-full flex justify-center items-center pointer-events-none z-0 overflow-hidden">
-        <div className="relative w-[300px] h-[150px] block [transform-style:preserve-3d] [transform:rotateX(-20deg)]">
-          <div className="relative w-full h-full [transform-style:preserve-3d] animate-[spin_4s_linear_infinite]">
-            
-            {/* Side 1 */}
-            <span className="w-[70px] h-[70px] bg-gradient-to-br from-[#FF4500] to-[#FFA500] absolute inset-0 m-auto [transform-origin:center_top] [clip-path:polygon(50%_0%,0%_100%,100%_100%)] [transform:rotateZ(-30deg)_rotateY(90deg)]" />
-            
-            {/* Side 2 */}
-            <span className="w-[70px] h-[70px] bg-gradient-to-br from-[#FFA500] to-[#FF4500] absolute inset-0 m-auto [transform-origin:center_top] [clip-path:polygon(50%_0%,0%_100%,100%_100%)] [transform:rotateZ(30deg)_rotateY(90deg)]" />
-            
-            {/* Side 3 */}
-            <span className="w-[70px] h-[70px] bg-gradient-to-br from-[#FFA500] to-[#FF4500] absolute inset-0 m-auto [transform-origin:center_top] [clip-path:polygon(50%_0%,0%_100%,100%_100%)] [transform:rotateX(30deg)]" />
-            
-            {/* Side 4 */}
-            <span className="w-[70px] h-[70px] bg-gradient-to-br from-[#FF4500] to-[#FFA500] absolute inset-0 m-auto [transform-origin:center_top] [clip-path:polygon(50%_0%,0%_100%,100%_100%)] [transform:rotateX(-30deg)]" />
-            
-            {/* Shadow */}
-            <span className="w-[60px] h-[60px] bg-[#FF8C00] absolute inset-0 m-auto [transform:rotateX(90deg)_translateZ(-40px)] blur-[12px]" />
-            
-          </div>
-        </div>
-      </div>
+    <div className="fixed inset-0 -z-10 overflow-hidden bg-[#090202]">
+      
+      {/* ১. স্পষ্ট এবং দৃশ্যমান রেড-হাইটেক গ্রিড প্যাটার্ন */}
+      <div 
+        className="absolute inset-0 pointer-events-none opacity-40"
+        style={{
+          backgroundImage: `
+            radial-gradient(circle at center, rgba(248, 113, 113, 0.4) 1.5px, transparent 1.5px),
+            linear-gradient(to right, rgba(239, 68, 68, 0.15) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(239, 68, 68, 0.15) 1px, transparent 1px)
+          `,
+          backgroundSize: '40px 40px, 80px 80px, 80px 80px'
+        }}
+      />
 
-      {/* Foreground / Home Content Layer */}
-      <div className="relative z-10 w-full h-full overflow-hidden">
-        {children}
-      </div>
+      {/* ২. স্পষ্ট লাল সার্কুলার রিং বা অরবিট */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] rounded-full border border-red-500/20 pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] rounded-full border border-rose-500/25 pointer-events-none" />
+
+      {/* ৩. চোখের আরামদায়ক উজ্জ্বল লাল সেন্ট্রাল গ্লো */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-red-600/30 via-rose-600/20 to-transparent rounded-full pointer-events-none blur-[90px]" />
+      
+      {/* ৪. কর্নারের লাল হাইলাইট */}
+      <div className="absolute top-[10%] left-[10%] w-[400px] h-[400px] bg-rose-600/15 rounded-full pointer-events-none blur-[100px]" />
+      <div className="absolute bottom-[10%] right-[10%] w-[450px] h-[450px] bg-red-700/20 rounded-full pointer-events-none blur-[100px]" />
+
+      {/* ৫. হালকা ডেপথ ওভারলে */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-transparent via-[#090202]/70 to-[#030101] opacity-85" />
     </div>
   );
 }
